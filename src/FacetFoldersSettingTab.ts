@@ -7,15 +7,8 @@ import {
   type SettingDefinitionItem,
   TFolder,
 } from "obsidian";
-import type { FacetFoldersLanguage } from "./FacetFoldersDataStore";
 import { t } from "./I18n";
 import type GroupedPropertyExplorerPlugin from "./main";
-
-interface LanguageOption {
-  value: FacetFoldersLanguage;
-  label: string;
-  search: string;
-}
 
 interface FolderOption {
   path: string;
@@ -72,13 +65,14 @@ export class FacetFoldersSettingTab extends PluginSettingTab {
 
   private renderLanguageControl(setting: Setting): void {
     const settings = this.owner.dataStore.getSettings();
-    const languages = this.languageOptions();
-    const currentLanguage = languages.find((option) => option.value === settings.language);
-    setting.addSearch((search) => {
-      search.setValue(currentLanguage?.label ?? t("chinese"));
-      search.setPlaceholder(t("language"));
-      new LanguageSuggest(this.app, search.inputEl, languages, (option) => {
-        void this.owner.setLanguageSetting(option.value).then(() => this.refresh());
+    setting.addDropdown((dropdown) => {
+      dropdown.addOptions({ auto: t("followObsidian"), "zh-CN": "简体中文", en: "English" });
+      dropdown.setValue(settings.language);
+      dropdown.onChange(async (value) => {
+        if (value !== "auto" && value !== "zh-CN" && value !== "en") return;
+        dropdown.setDisabled(true);
+        await this.owner.setLanguageSetting(value);
+        this.refresh();
       });
     });
   }
@@ -111,13 +105,6 @@ export class FacetFoldersSettingTab extends PluginSettingTab {
     else this.renderLegacySettings();
   }
 
-  private languageOptions(): LanguageOption[] {
-    return [
-      { value: "zh-CN", label: t("chinese"), search: "简体中文 Chinese zh-CN" },
-      { value: "en", label: t("english"), search: "English 英文 en" },
-    ];
-  }
-
   private folderOptions(): FolderOption[] {
     const special: FolderOption[] = [
       { path: "", label: t("pluginFolder") },
@@ -129,31 +116,6 @@ export class FacetFoldersSettingTab extends PluginSettingTab {
       folders.push({ path: file.path, label: file.path });
     }
     return [...special, ...folders.sort((a, b) => a.label.localeCompare(b.label))];
-  }
-}
-
-class LanguageSuggest extends AbstractInputSuggest<LanguageOption> {
-  constructor(
-    app: App,
-    input: HTMLInputElement,
-    private readonly options: LanguageOption[],
-    private readonly choose: (option: LanguageOption) => void,
-  ) {
-    super(app, input);
-  }
-
-  protected getSuggestions(query: string): LanguageOption[] {
-    return fuzzyFilter(this.options, query, (option) => option.search);
-  }
-
-  renderSuggestion(option: LanguageOption, element: HTMLElement): void {
-    element.setText(option.label);
-  }
-
-  selectSuggestion(option: LanguageOption): void {
-    this.setValue(option.label);
-    this.close();
-    this.choose(option);
   }
 }
 

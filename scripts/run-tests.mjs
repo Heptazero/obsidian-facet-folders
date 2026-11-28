@@ -5,6 +5,7 @@ import { runInNewContext } from "node:vm";
 const testFiles = [
   "tests/PropertyValueMutation.test.ts",
   "tests/FacetFoldersDataStore.test.ts",
+  "tests/I18n.test.ts",
 ];
 
 for (const testFile of testFiles) {

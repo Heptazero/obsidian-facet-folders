@@ -1,7 +1,7 @@
 import { Menu, Notice, Plugin, TFolder } from "obsidian";
 import {
   FacetFoldersDataStore,
-  FacetFoldersLanguage,
+  FacetFoldersLanguageSetting,
 } from "./FacetFoldersDataStore";
 import { FacetFoldersSettingTab } from "./FacetFoldersSettingTab";
 import { GROUPING_SETTINGS_CHANGED_EVENT } from "./FfgGrouping";
@@ -65,7 +65,7 @@ export default class GroupedPropertyExplorerPlugin extends Plugin {
     this.nativeBaseColumnGrouping = null;
   }
 
-  async setLanguageSetting(language: FacetFoldersLanguage): Promise<void> {
+  async setLanguageSetting(language: FacetFoldersLanguageSetting): Promise<void> {
     if (this.dataStore.getSettings().language === language) return;
     try {
       await this.dataStore.updateSettings({ language });

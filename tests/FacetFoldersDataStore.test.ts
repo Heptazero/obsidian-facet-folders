@@ -28,7 +28,7 @@ async function run(): Promise<void> {
   });
   const store = new FacetFoldersDataStore(fake.plugin as unknown as Plugin);
   await store.load();
-  expectEqual(store.getSettings(), { language: "zh-CN", dataFolder: "" });
+  expectEqual(store.getSettings(), { language: "auto", dataFolder: "" });
 
   fake.folders.add("99_assets/plugin-data");
   await store.updateSettings({ dataFolder: "99_assets/plugin-data" });
@@ -38,7 +38,7 @@ async function run(): Promise<void> {
   });
   expectEqual(fake.localData, {
     facetFoldersSettings: {
-      language: "zh-CN",
+      language: "auto",
       dataFolder: "99_assets/plugin-data",
     },
   });
@@ -57,7 +57,7 @@ async function run(): Promise<void> {
   await store.updateSettings({ dataFolder: "" });
   expectEqual(fake.localData, {
     explorerMode: "tags",
-    facetFoldersSettings: { language: "zh-CN", dataFolder: "" },
+    facetFoldersSettings: { language: "auto", dataFolder: "" },
   });
 
   const fallback = createPlugin({
@@ -70,6 +70,19 @@ async function run(): Promise<void> {
   await fallbackStore.load();
   expectEqual(fallbackStore.getSettings(), { language: "en", dataFolder: "" });
   expectEqual(await fallbackStore.read(), { explorerMode: "folders" });
+
+  for (const language of ["en", "zh-CN"] as const) {
+    const existing = createPlugin({ facetFoldersSettings: { language } });
+    const existingStore = new FacetFoldersDataStore(existing.plugin as unknown as Plugin);
+    await existingStore.load();
+    expectEqual(existingStore.getSettings().language, language);
+    await existingStore.updateSettings({ dataFolder: "." });
+    expectEqual(existingStore.getSettings().language, language);
+    await existingStore.updateSettings({ language: "auto" });
+    const reopened = new FacetFoldersDataStore(existing.plugin as unknown as Plugin);
+    await reopened.load();
+    expectEqual(reopened.getSettings().language, "auto");
+  }
 }
 
 function createPlugin(initialData: Record<string, unknown>): {

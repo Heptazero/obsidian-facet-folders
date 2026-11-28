@@ -1,9 +1,10 @@
 import { normalizePath, Plugin, TFolder } from "obsidian";
 
 export type FacetFoldersLanguage = "zh-CN" | "en";
+export type FacetFoldersLanguageSetting = "auto" | FacetFoldersLanguage;
 
 export interface FacetFoldersSettings {
-  language: FacetFoldersLanguage;
+  language: FacetFoldersLanguageSetting;
   dataFolder: string;
 }
 
@@ -137,7 +138,8 @@ export class FacetFoldersDataStore {
     if (!value || typeof value !== "object") return this.defaults();
     const candidate = value as Partial<FacetFoldersSettings>;
     return {
-      language: candidate.language === "en" ? "en" : "zh-CN",
+      language: candidate.language === "en" || candidate.language === "zh-CN"
+        ? candidate.language : "auto",
       dataFolder:
         typeof candidate.dataFolder === "string"
           ? normalizePath(candidate.dataFolder.trim()).replace(/^\/$/, "")
@@ -162,7 +164,7 @@ export class FacetFoldersDataStore {
   }
 
   private defaults(): FacetFoldersSettings {
-    return { language: "zh-CN", dataFolder: "" };
+    return { language: "auto", dataFolder: "" };
   }
 
   private ensureLoaded(): void {

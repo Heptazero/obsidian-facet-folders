@@ -1,9 +1,11 @@
-import type { FacetFoldersLanguage } from "./FacetFoldersDataStore";
+import { getLanguage } from "obsidian";
+import type { FacetFoldersLanguage, FacetFoldersLanguageSetting } from "./FacetFoldersDataStore";
 
 const zh = {
   settingsTitle: "Facet Folders 设置",
   language: "语言",
-  languageDesc: "插件界面使用的语言。",
+  languageDesc: "默认跟随 Obsidian 的语言，也可以单独选择。",
+  followObsidian: "跟随 Obsidian",
   chinese: "简体中文",
   english: "English",
   dataFolder: "数据储存位置",
@@ -184,7 +186,8 @@ type MessageVars = Record<string, string | number>;
 const en: Record<MessageKey, string> = {
   settingsTitle: "Facet Folders settings",
   language: "Language",
-  languageDesc: "Language used by the plugin interface.",
+  languageDesc: "Follow Obsidian's language by default, or choose a language for this plugin.",
+  followObsidian: "Follow Obsidian",
   chinese: "Simplified Chinese",
   english: "English",
   dataFolder: "Data storage location",
@@ -361,8 +364,17 @@ const en: Record<MessageKey, string> = {
 
 let language: FacetFoldersLanguage = "zh-CN";
 
-export function setLanguage(next: FacetFoldersLanguage): void {
-  language = next;
+export function resolveLanguage(
+  preference: FacetFoldersLanguageSetting,
+  obsidianLanguage: string = getLanguage(),
+): FacetFoldersLanguage {
+  if (preference !== "auto") return preference;
+  const locale = obsidianLanguage.toLowerCase().replace(/_/g, "-");
+  return locale === "zh" || locale.startsWith("zh-") ? "zh-CN" : "en";
+}
+
+export function setLanguage(next: FacetFoldersLanguageSetting): void {
+  language = resolveLanguage(next);
 }
 
 export function t(key: MessageKey, vars: MessageVars = {}): string {
