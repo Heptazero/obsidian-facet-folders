@@ -105,7 +105,7 @@ Reload Obsidian, enable **Facet Folders**, and use the list-tree ribbon icon or 
 5. Open a note or Base table to see the same property groups in the native interface.
 6. Right-click a property or one of its values for vault-wide frontmatter actions.
 
-The settings page contains only two global choices: interface language and plugin-data location. Both fields use fuzzy-searchable suggestion lists. Grouping, ordering, pins, and batch actions stay beside the content they affect.
+The settings page contains two global choices: interface language and plugin-data location. The language dropdown offers **Follow Obsidian** (the default for new installations), **简体中文**, and **English**. Existing manual language choices are preserved. Follow Obsidian uses Chinese for Chinese locales and English for other languages. The data-folder field uses fuzzy search. Grouping, ordering, pins, and batch actions stay beside the content they affect.
 
 ## Data and compatibility
 

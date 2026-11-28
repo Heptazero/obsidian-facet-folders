@@ -6,3 +6,7 @@ export function normalizePath(value: string): string {
 export class Plugin {}
 
 export class TFolder {}
+
+export function getLanguage(): string {
+  return "en";
+}
